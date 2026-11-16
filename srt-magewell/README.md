@@ -1,16 +1,17 @@
 # SRT contribution: Magewell Ultra Encode SDI Plus, HEVC + 8 audio channels, 3 paths
 
-Satellite receiver → SDI → **Magewell Ultra Encode SDI Plus** → HEVC + 8 channels of AAC
+Ericsson satellite receiver → HD-SDI 1080i25 → **Magewell Ultra Encode SDI Plus** → HEVC + 8 channels of AAC
 in MPEG-TS → **SRT (AES-256)** over 3 paths → decoders.
 Built on the [Haivision SRT](https://github.com/Haivision/srt) recommendations
 (latency vs RTT and loss, Caller/Listener roles, Stream ID convention, encryption,
 `srt-live-transmit` for receiving and statistics).
 
 ```
-                                   ┌─ P1 Primary   SRT Caller ─ Ethernet ──► receive site (Listener) ─► decoder / SRT gateway
-SAT RX ─SDI─► Ultra Encode SDI+ ───┼─ P2 Backup    SRT Caller ─ 4G/5G ─────► 2nd receiver (Listener) ─► decoder
-  HEVC 12 Mb/s CBR, GOP 1 s        └─ P3 On-demand SRT Listener :8000 ◄──── any decoder with IP + port + passphrase (1 at a time)
-  4 x stereo AAC 256k = 8 ch
+Ericsson IRD ── HD-SDI 1080i25 ──► Ultra Encode SDI Plus   (HEVC 1080i25 12 Mb/s CBR, GOP 25; 4 x stereo AAC 256k)
+                                      │
+                                      ├─ P1 Primary   SRT Caller, Ethernet ──► receive site (Listener) ─► decoder / SRT gateway
+                                      ├─ P2 Backup    SRT Caller, 4G/5G ─────► 2nd receiver (Listener) ─► decoder
+                                      └─ P3 On-demand SRT Listener :8000 ◄──── any decoder with IP + port + passphrase (1 at a time)
 ```
 
 ## What is here
@@ -32,7 +33,8 @@ Requirements on the receive/monitoring machine: Python 3.8+, `ffmpeg`, `srt-tool
 
 ## Key decisions (short version)
 
-* **HEVC 12 Mbit/s CBR, follow input, GOP 1 s.** Raise to 15-20 Mbit/s if every path has ≥ 25 Mbit/s up.
+* **Source: Ericsson IRD, HD-SDI 1080i25, MPEG audio decoded to PCM.**
+* **HEVC 1080i25, 12 Mbit/s CBR, GOP 25 (1 s).** Up to ~15 Mbit/s if bandwidth allows; more brings nothing for a satellite H.264 source.
 * **8 audio channels as 4 stereo AAC tracks.** Works on every decoder, channel order can't
   swap. A single 8-channel AAC track is possible, but LFE must be off and channel order
   must be checked per decoder (both problems reproduced in testing).

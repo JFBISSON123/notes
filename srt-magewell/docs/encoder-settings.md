@@ -23,6 +23,26 @@ Sources: [specs](https://magewell.com/tech-specs/ultra-encode-sdi-plus),
 [Haivision SRT](https://github.com/Haivision/srt) (`docs/apps/srt-live-transmit.md`,
 `docs/features/access-control.md`, `docs/API/configuration-guidelines.md`).
 
+## The source (confirmed by JF, 16 Nov)
+
+Ericsson satellite decoder (IRD) → **HD-SDI 1080i25**, decoded from H.264, with the
+satellite's **MPEG audio decoded and embedded** in the SDI.
+
+What this means for the settings:
+* **1080i25 = 25 frames / 50 fields per second.** GOP = 25 frames (1 s). Follow input,
+  so the encoder sends 1080i25 HEVC with no scaling or frame-rate change.
+* **The picture has already been through H.264 on the satellite**, typically at 6-12 Mbit/s.
+  12 Mbit/s HEVC gives the re-encode more room than the source had, so the generation loss
+  stays invisible. There is no gain going above ~15 Mbit/s for this source.
+* **Audio must leave the Ericsson as decoded PCM.** MPEG-1 Layer II (the usual DVB audio)
+  is normally decoded to PCM, but Ericsson IRDs can also pass compressed audio through
+  (SMPTE 337) on an SDI pair. A passthrough pair would be AAC-encoded as noise. On the
+  IRD's audio output page, every pair going to the Magewell should say decoded/PCM.
+* Set the IRD's SDI audio to 48 kHz (standard for SDI, matches the encoder).
+* If the satellite service only carries 1 or 2 stereo programmes, the other SDI pairs
+  are silent; `check_stream.py` flags silent channels so you can tell "silent at source"
+  from "lost on the way".
+
 ## Before you start
 
 * Update to the latest firmware (2.5.62 at the time of writing). It brings SRT 1.5.6
@@ -39,9 +59,9 @@ Sources: [specs](https://magewell.com/tech-specs/ultra-encode-sdi-plus),
 | Resolution / frame rate | **Follow input** | No scaling = no quality loss. 1080i stays 1080i |
 | Bitrate | **12 Mbit/s, CBR** | Contribution quality for 1080 HEVC. The satellite feed is already compressed, so give the re-encode more bits than the source had. Go to 15-20 Mbit/s if every path has the bandwidth (see budget below) |
 | Rate control | **CBR** | SRT and Haivision both recommend a constant rate: predictable bandwidth, overhead and buffers |
-| GOP | **1 second** (25 frames at 25/50i, 30 at 29.97/59.94i, 50/60 for 50p/60p) | Fast recovery and fast decoder join after an error. 2 s at most |
+| GOP | **25 frames = 1 second** for the 1080i25 source | Fast recovery and fast decoder join after an error. 2 s at most |
 | Profile | Main (the only HEVC profile listed by Magewell) | |
-| Deinterlace | **Off** for the first test | Keeps the native field rate (important for sport). If a decoder shows combing or half-height pictures, it does not handle interlaced HEVC: switch Deinterlace on (test step 6) |
+| Deinterlace | **Off** for the first test | Keeps native 1080i25 (50 fields/s, smooth motion for sport). If a decoder shows combing or half-height pictures, it does not handle interlaced HEVC: switch Deinterlace on, which gives 1080p25 (motion less smooth, but plays everywhere) (test step 6) |
 | Timecode in SEI | On if the decoders use it | Free, helps lining up recordings |
 | Captions CEA-608/708 | On if the satellite feed carries them | |
 

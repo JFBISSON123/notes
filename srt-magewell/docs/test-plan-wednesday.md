@@ -30,7 +30,8 @@ Point the simulator at the receive site's public IP to rehearse the firewall rul
 
 ## 1. Encoder basics
 
-1. Web UI: check SDI signal format and audio channels present (Status page).
+1. Ericsson IRD: SDI output 1080i25, every audio pair going to the encoder set to decoded PCM, 48 kHz.
+   Web UI of the encoder: Status page shows 1920x1080i 25 and the audio channels present.
 2. Apply the video and audio settings from `encoder-settings.md` (4 stereo tracks).
 3. `python3 magewell.py status --config ../config/paths.json` should show the input format.
 

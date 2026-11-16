@@ -6,11 +6,11 @@
     "password": "CHANGE-ME"
   },
   "video": {
-    "_comment": "Main stream. 1080 follows the SDI input; HEVC CBR; GOP = 1 s at the input frame rate.",
+    "_comment": "Main stream. Source is 1080i25 (Ericsson IRD, HD-SDI). Follow input keeps 1080i25; HEVC CBR; GOP 25 frames = 1 s.",
     "codec": "hevc",
     "follow_input": true,
     "kbps": 12000,
-    "gop_frames": 30,
+    "gop_frames": 25,
     "cbr": true
   },
   "audio": {
