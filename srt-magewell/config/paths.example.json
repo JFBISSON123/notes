@@ -1,0 +1,57 @@
+{
+  "_comment": "Copy to paths.json and fill in. Passphrases must be 10-79 characters; use a different one per path. Never commit paths.json (it is git-ignored).",
+  "encoder": {
+    "host": "192.168.1.50",
+    "user": "Admin",
+    "password": "CHANGE-ME"
+  },
+  "video": {
+    "_comment": "Main stream. 1080 follows the SDI input; HEVC CBR; GOP = 1 s at the input frame rate.",
+    "codec": "hevc",
+    "follow_input": true,
+    "kbps": 12000,
+    "gop_frames": 30,
+    "cbr": true
+  },
+  "audio": {
+    "_comment": "pairs = 4 stereo AAC tracks (SDI 1/2, 3/4, 5/6, 7/8) - recommended. 8ch = 1 track of 8 channels with LFE disabled.",
+    "mode": "pairs",
+    "kbps_per_stereo_track": 256,
+    "kbps_8ch_track": 1024
+  },
+  "paths": [
+    {
+      "name": "P1-Primary",
+      "type": "caller",
+      "host": "primary-receiver.example.net",
+      "port": 9000,
+      "latency_ms": 800,
+      "overhead_pct": 25,
+      "aes": 32,
+      "passphrase": "CHANGE-ME-primary-passphrase",
+      "stream_id": "#!::r=satfeed,m=publish,u=p1",
+      "net": "ethernet"
+    },
+    {
+      "name": "P2-Backup",
+      "type": "caller",
+      "host": "backup-receiver.example.net",
+      "port": 9000,
+      "latency_ms": 1500,
+      "overhead_pct": 25,
+      "aes": 32,
+      "passphrase": "CHANGE-ME-backup-passphrase",
+      "stream_id": "#!::r=satfeed,m=publish,u=p2",
+      "net": "mobile"
+    },
+    {
+      "name": "P3-OnDemand",
+      "type": "listener",
+      "port": 8000,
+      "latency_ms": 1000,
+      "overhead_pct": 25,
+      "aes": 32,
+      "passphrase": "CHANGE-ME-ondemand-passphrase"
+    }
+  ]
+}
