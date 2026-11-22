@@ -1,0 +1,5 @@
+config/paths.json
+capture/
+*.ts
+*.jsonl
+*.csv
